@@ -16,7 +16,7 @@ The Alert System will show when Ships go Dark and the Risk score attributed to h
 
 The only prerequisite on Mac is to have Docker Desktop installed; on Windows you will also need WSL
 Just run the deploy-all.sh in Terminal on Mac or double-click deploy-all.bat on Windows,
-I have not tested the .bat script in Windows or using an Intel Mac, so let me know if there are any problems. contact 187 04247400
+I have not tested the .bat script in Windows or using an Intel Mac, so let me know if there are any problems.
 
 the frontend will be available on localhost:3000
 
