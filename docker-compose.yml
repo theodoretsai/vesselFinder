@@ -1,0 +1,159 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg15-latest
+    container_name: ais-postgres
+    environment:
+      POSTGRES_DB: ais_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./backend/src/main/resources/timescale-init.sql:/docker-entrypoint-initdb.d/02-timescale-init.sql
+      - ./backend/src/main/resources/init-admin.sql:/docker-entrypoint-initdb.d/03-init-admin.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ais-network
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: ais-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - ais-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: ais-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9093,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9093,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+    networks:
+      - ais-network
+
+
+
+  # Flink JobManager
+  flink-jobmanager:
+    image: flink:1.18.0-scala_2.12-java17
+    container_name: ais-flink-jobmanager
+    ports:
+      - "8084:8081"
+    command: jobmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+        state.backend: rocksdb
+        state.checkpoints.dir: file:///tmp/flink-checkpoints
+        state.savepoints.dir: file:///tmp/flink-savepoints
+    networks:
+      - ais-network
+
+  # Flink TaskManager
+  flink-taskmanager:
+    image: flink:1.18.0-scala_2.12-java17
+    container_name: ais-flink-taskmanager
+    depends_on:
+      - flink-jobmanager
+    command: taskmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: flink-jobmanager
+        taskmanager.numberOfTaskSlots: 4
+        state.backend: rocksdb
+    networks:
+      - ais-network
+
+  # Flink Job Submitter (runs once to submit the job)
+  flink-job-submitter:
+    image: flink:1.18.0-scala_2.12-java17
+    container_name: ais-flink-job-submitter
+    depends_on:
+      - flink-jobmanager
+      - flink-taskmanager
+      - postgres
+      - kafka
+    volumes:
+      - ./flink-pipeline/target/flink-pipeline-1.0-SNAPSHOT.jar:/opt/flink/usrlib/flink-pipeline.jar
+    command: 
+      - bash
+      - -c
+      - |
+        echo 'Waiting for Flink JobManager to be ready...'
+        sleep 15
+        echo 'Submitting Flink job...'
+        /opt/flink/bin/flink run -d --jobmanager flink-jobmanager:8081 /opt/flink/usrlib/flink-pipeline.jar --source-type mock --kafka-bootstrap-servers kafka:9093 --kafka-topic dark-period-events
+        echo 'Job submitted successfully!'
+        tail -f /dev/null
+    networks:
+      - ais-network
+    restart: unless-stopped
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ais-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ais_tracker
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+    ports:
+      - "8080:8080"
+    networks:
+      - ais-network
+    restart: unless-stopped
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ais-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - ais-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  ais-network:
+    driver: bridge

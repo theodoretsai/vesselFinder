@@ -1,0 +1,97 @@
+.vessels-page {
+  padding: 2rem;
+}
+
+.vessels-page h1 {
+  margin-bottom: 1rem;
+  color: #2d3748;
+}
+
+.vessels-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: #f7fafc;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #4a5568;
+}
+
+.vessels-stats span:first-child {
+  font-weight: 600;
+}
+
+.refresh-indicator {
+  color: #667eea;
+  font-size: 0.875rem;
+}
+
+.vessels-table-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+
+.vessels-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vessels-table thead {
+  background: #f7fafc;
+}
+
+.vessels-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #4a5568;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.vessels-table td {
+  padding: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.vessels-table tbody tr:hover {
+  background: #f7fafc;
+}
+
+.badge-priority {
+  padding: 0.25rem 0.5rem;
+  background: #fc8181;
+  color: white;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.pagination button {
+  padding: 0.5rem 1rem;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination button:hover:not(:disabled) {
+  background: #5568d3;
+}

@@ -1,0 +1,115 @@
+.alerts-page {
+  padding: 2rem;
+}
+
+.alerts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.alerts-header h1 {
+  color: #2d3748;
+}
+
+.filter-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filter-buttons button {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-buttons button.active {
+  background: #667eea;
+  color: white;
+  border-color: #667eea;
+}
+
+.alerts-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.alert-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.alert-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.risk-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.risk-high {
+  background: #fc8181;
+  color: white;
+}
+
+.risk-medium {
+  background: #f6ad55;
+  color: white;
+}
+
+.risk-low {
+  background: #68d391;
+  color: white;
+}
+
+.alert-mmsi {
+  color: #4a5568;
+  font-weight: 500;
+}
+
+.alert-description {
+  color: #2d3748;
+  margin-bottom: 1rem;
+}
+
+.alert-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alert-time {
+  color: #718096;
+  font-size: 0.875rem;
+}
+
+.alert-footer button {
+  padding: 0.5rem 1rem;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.alert-footer button:hover {
+  background: #5568d3;
+}
+
+.no-alerts {
+  text-align: center;
+  padding: 3rem;
+  color: #718096;
+}
